@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#e85d8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fun Games" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Fun Games for Kids!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fff9f0 0%, #f0f4ff 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    .screen { display: none; padding: 16px; min-height: 100vh; min-height: 100dvh; }
+    .screen.active { display: block; }
+
+    /* HOME */
+    .home-header { text-align: center; padding: 24px 0 20px; }
+    .home-icon { font-size: 56px; line-height: 1; }
+    .home-title { font-size: 28px; font-weight: 700; color: #2c2c2a; margin-top: 8px; }
+    .home-sub { font-size: 15px; color: #888; margin-top: 4px; }
+
+    .big-btn {
+      width: 100%; padding: 20px 16px; margin: 10px 0;
+      border-radius: 22px; border: none; cursor: pointer;
+      font-size: 22px; font-weight: 600; color: white;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      display: flex; align-items: center; gap: 14px;
+      transition: transform 0.1s, box-shadow 0.1s;
+      letter-spacing: 0.3px;
+    }
+    .big-btn:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .big-btn .btn-icon { font-size: 32px; }
+
+    /* GAME SCREENS */
+    .back-btn {
+      background: rgba(255,255,255,0.8); border: 1.5px solid #ddd;
+      border-radius: 14px; padding: 8px 18px; cursor: pointer;
+      font-size: 15px; color: #555; margin-bottom: 16px;
+      display: inline-block; font-weight: 500;
+    }
+    .game-title {
+      font-size: 22px; font-weight: 700; text-align: center;
+      margin-bottom: 6px; color: #2c2c2a;
+    }
+    .stars-row { text-align: center; font-size: 16px; min-height: 28px; margin-bottom: 12px; color: #555; font-weight: 500; }
+
+    /* MATCHING */
+    #match-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+    .card-btn {
+      font-size: 32px; aspect-ratio: 1; border-radius: 16px;
+      border: 2.5px solid #e0e0e0; background: white;
+      cursor: pointer; width: 100%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.15s;
+    }
+    .card-btn:active { transform: scale(0.93); }
+    .card-btn.revealed { background: #fff8e1; border-color: #f0a030; }
+    .card-btn.matched { background: #e8f5e9; border-color: #3dbb6d; }
+
+    /* PUZZLE */
+    #puzzle-area { text-align: center; }
+    .shape-svg { margin-bottom: 12px; }
+    .shape-choices { display: flex; flex-direction: column; gap: 10px; }
+    .shape-choice {
+      padding: 16px; font-size: 20px; font-weight: 600;
+      border-radius: 16px; border: 2.5px solid;
+      background: white; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      transition: transform 0.1s;
+    }
+    .shape-choice:active { transform: scale(0.97); }
+
+    /* COUNTING */
+    #count-area { text-align: center; }
+    .fruit-area { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 16px; }
+    .count-choices { display: flex; gap: 12px; justify-content: center; }
+    .count-choice {
+      width: 80px; height: 80px; font-size: 30px; font-weight: 700;
+      border-radius: 20px; border: 2.5px solid #5b8ee8;
+      background: white; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.09);
+      transition: transform 0.1s;
+    }
+    .count-choice:active { transform: scale(0.93); }
+
+    /* COLORING */
+    #color-palette { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+    .color-dot {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 3px solid transparent; cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .color-dot:active { transform: scale(0.9); }
+    .color-dot.selected { border-color: #2c2c2a; transform: scale(1.15); }
+    #paint-canvas {
+      border-radius: 18px; border: 2.5px solid #e0e0e0;
+      background: #fffde7; display: block; margin: 0 auto;
+      touch-action: none; cursor: crosshair;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+    .new-game-btn {
+      width: 100%; padding: 16px; margin-top: 14px;
+      border-radius: 18px; border: none; cursor: pointer;
+      font-size: 19px; font-weight: 600; color: white;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+      transition: transform 0.1s;
+    }
+    .new-game-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-header">
+    <div class="home-icon">🎮</div>
+    <div class="home-title">Fun Games!</div>
+    <div class="home-sub">Tap a game to play</div>
+  </div>
+  <button class="big-btn" style="background:linear-gradient(135deg,#e85d8a,#c0446e);" onclick="show('matching')">
+    <span class="btn-icon">🐾</span> Animal Matching
+  </button>
+  <button class="big-btn" style="background:linear-gradient(135deg,#5b8ee8,#3a68c0);" onclick="show('puzzle')">
+    <span class="btn-icon">🔷</span> Shape Puzzle
+  </button>
+  <button class="big-btn" style="background:linear-gradient(135deg,#f0a030,#c87a10);" onclick="show('counting')">
+    <span class="btn-icon">🔢</span> Counting Game
+  </button>
+  <button class="big-btn" style="background:linear-gradient(135deg,#3dbb6d,#259950);" onclick="show('coloring')">
+    <span class="btn-icon">🎨</span> Coloring Fun
+  </button>
+</div>
+
+<!-- MATCHING GAME -->
+<div class="screen" id="matching">
+  <button class="back-btn" onclick="show('home')">← Back</button>
+  <div class="game-title">🐾 Find the Pair!</div>
+  <div class="stars-row" id="match-stars"></div>
+  <div id="match-grid"></div>
+  <button class="new-game-btn" style="background:linear-gradient(135deg,#e85d8a,#c0446e);" onclick="initMatching()">New Game 🔄</button>
+</div>
+
+<!-- SHAPE PUZZLE -->
+<div class="screen" id="puzzle">
+  <button class="back-btn" onclick="show('home')">← Back</button>
+  <div class="game-title">🔷 Match the Shape!</div>
+  <div class="stars-row" id="puzzle-stars"></div>
+  <div id="puzzle-area"></div>
+</div>
+
+<!-- COUNTING GAME -->
+<div class="screen" id="counting">
+  <button class="back-btn" onclick="show('home')">← Back</button>
+  <div class="game-title">🔢 How Many?</div>
+  <div class="stars-row" id="count-stars"></div>
+  <div id="count-area"></div>
+</div>
+
+<!-- COLORING -->
+<div class="screen" id="coloring">
+  <button class="back-btn" onclick="show('home')">← Back</button>
+  <div class="game-title">🎨 Paint!</div>
+  <div id="color-palette"></div>
+  <canvas id="paint-canvas"></canvas>
+  <button class="new-game-btn" style="background:linear-gradient(135deg,#3dbb6d,#259950);" onclick="clearCanvas()">Clear 🗑️</button>
+</div>
+
+<script>
+// ---- NAVIGATION ----
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'matching') initMatching();
+  if (id === 'puzzle') initPuzzle();
+  if (id === 'counting') initCounting();
+  if (id === 'coloring') initColoring();
+}
+
+// ---- MATCHING GAME ----
+const animals = ['🐶','🐱','🐸','🦊','🐧','🐼','🦁','🐯','🐻','🐮'];
+let flipped = [], matched = 0, canFlip = true;
+
+function initMatching() {
+  matched = 0; flipped = []; canFlip = true;
+  document.getElementById('match-stars').textContent = '';
+  let pool = animals.slice(0, 4);
+  let deck = [...pool, ...pool].sort(() => Math.random() - 0.5);
+  let g = document.getElementById('match-grid');
+  g.innerHTML = '';
+  deck.forEach((a, i) => {
+    let btn = document.createElement('button');
+    btn.className = 'card-btn';
+    btn.dataset.val = a;
+    btn.dataset.idx = i;
+    btn.dataset.flipped = '0';
+    btn.textContent = '❓';
+    btn.onclick = () => flipCard(btn);
+    g.appendChild(btn);
+  });
+}
+
+function flipCard(btn) {
+  if (!canFlip || btn.dataset.flipped === '1') return;
+  btn.dataset.flipped = '1';
+  btn.textContent = btn.dataset.val;
+  btn.classList.add('revealed');
+  flipped.push(btn);
+  if (flipped.length === 2) {
+    canFlip = false;
+    setTimeout(() => {
+      if (flipped[0].dataset.val === flipped[1].dataset.val) {
+        flipped.forEach(b => { b.classList.remove('revealed'); b.classList.add('matched'); b.disabled = true; });
+        matched++;
+        if (matched === 4) {
+          document.getElementById('match-stars').textContent = '⭐⭐⭐ Amazing job!';
+          playWin();
+        }
+      } else {
+        flipped.forEach(b => { b.dataset.flipped = '0'; b.textContent = '❓'; b.classList.remove('revealed'); });
+      }
+      flipped = []; canFlip = true;
+    }, 700);
+  }
+}
+
+// ---- SHAPE PUZZLE ----
+const shapes = [
+  { name: 'Circle', color: '#e85d8a', svg: '<circle cx="60" cy="60" r="52" fill="' },
+  { name: 'Square', color: '#5b8ee8', svg: '<rect x="10" y="10" width="100" height="100" rx="10" fill="' },
+  { name: 'Triangle', color: '#f0a030', svg: '<polygon points="60,8 115,112 5,112" fill="' },
+  { name: 'Star', color: '#3dbb6d', svg: '<polygon points="60,5 73,42 112,42 82,67 93,104 60,82 27,104 38,67 8,42 47,42" fill="' },
+  { name: 'Heart', color: '#9b59b6', svg: '<path d="M60,100 C20,75 5,50 5,35 C5,20 20,10 35,10 C46,10 55,17 60,25 C65,17 74,10 85,10 C100,10 115,20 115,35 C115,50 100,75 60,100Z" fill="' },
+];
+let puzzleQ = null, puzzleScore = 0;
+
+function initPuzzle() {
+  puzzleScore = 0;
+  document.getElementById('puzzle-stars').textContent = '';
+  nextPuzzle();
+}
+
+function nextPuzzle() {
+  puzzleQ = shapes[Math.floor(Math.random() * shapes.length)];
+  let opts = [...shapes].sort(() => Math.random() - 0.5).slice(0, 3);
+  if (!opts.find(o => o.name === puzzleQ.name)) opts[0] = puzzleQ;
+  opts = opts.sort(() => Math.random() - 0.5);
+  let html = `<div class="shape-svg"><svg width="120" height="120" viewBox="0 0 120 120">${puzzleQ.svg}${puzzleQ.color}"/></svg></div>`;
+  html += `<div style="font-size:15px;color:#777;margin-bottom:14px;">What shape is this?</div>`;
+  html += `<div class="shape-choices">`;
+  opts.forEach(o => {
+    html += `<button class="shape-choice" style="border-color:${o.color};color:${o.color};" onclick="checkPuzzle('${o.name}')">${o.name}</button>`;
+  });
+  html += `</div>`;
+  document.getElementById('puzzle-area').innerHTML = html;
+}
+
+function checkPuzzle(name) {
+  if (name === puzzleQ.name) {
+    puzzleScore++;
+    document.getElementById('puzzle-stars').textContent = '⭐'.repeat(Math.min(puzzleScore, 5)) + ' Correct!';
+    playWin();
+    setTimeout(nextPuzzle, 900);
+  } else {
+    document.getElementById('puzzle-stars').textContent = 'Try again! 💪';
+  }
+}
+
+// ---- COUNTING GAME ----
+const fruits = ['🍎','🍌','🍇','🍓','🍊','🍉','🍒','🍑','🥝','🍍'];
+let countQ = 0, countScore = 0;
+
+function initCounting() {
+  countScore = 0;
+  document.getElementById('count-stars').textContent = '';
+  nextCount();
+}
+
+function nextCount() {
+  countQ = Math.floor(Math.random() * 5) + 1;
+  let fruit = fruits[Math.floor(Math.random() * fruits.length)];
+  let emojis = Array(countQ).fill(`<span style="font-size:40px;">${fruit}</span>`).join('');
+  let opts = new Set([countQ]);
+  while (opts.size < 3) opts.add(Math.floor(Math.random() * 6) + 1);
+  opts = [...opts].sort(() => Math.random() - 0.5);
+  let html = `<div class="fruit-area">${emojis}</div>`;
+  html += `<div style="font-size:16px;color:#777;margin-bottom:14px;font-weight:500;">How many ${fruit} are there?</div>`;
+  html += `<div class="count-choices">`;
+  opts.forEach(o => {
+    html += `<button class="count-choice" onclick="checkCount(${o})">${o}</button>`;
+  });
+  html += `</div>`;
+  document.getElementById('count-area').innerHTML = html;
+}
+
+function checkCount(n) {
+  if (n === countQ) {
+    countScore++;
+    document.getElementById('count-stars').textContent = '⭐'.repeat(Math.min(countScore, 5)) + ' Yes!';
+    playWin();
+    setTimeout(nextCount, 900);
+  } else {
+    document.getElementById('count-stars').textContent = 'Oops! Try again! 💪';
+  }
+}
+
+// ---- COLORING ----
+const palette = ['#e85d8a','#5b8ee8','#f0a030','#3dbb6d','#9b59b6','#e74c3c','#1abc9c','#f39c12','#34495e','#000000','#ffffff'];
+let paintColor = '#e85d8a', painting = false, lastX = 0, lastY = 0;
+
+function initColoring() {
+  let p = document.getElementById('color-palette');
+  p.innerHTML = '';
+  palette.forEach((c, i) => {
+    let b = document.createElement('button');
+    b.className = 'color-dot' + (i === 0 ? ' selected' : '');
+    b.style.background = c;
+    b.style.border = c === '#ffffff' ? '3px solid #ccc' : '3px solid transparent';
+    if (i === 0) b.style.borderColor = '#2c2c2a';
+    b.onclick = () => {
+      paintColor = c;
+      document.querySelectorAll('.color-dot').forEach(x => { x.classList.remove('selected'); x.style.borderColor = x.style.background === 'rgb(255, 255, 255)' ? '#ccc' : 'transparent'; });
+      b.classList.add('selected');
+      b.style.borderColor = '#2c2c2a';
+    };
+    p.appendChild(b);
+  });
+
+  let canvas = document.getElementById('paint-canvas');
+  let w = Math.min(window.innerWidth - 32, 360);
+  canvas.width = w; canvas.height = Math.round(w * 0.75);
+  let ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fffde7';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  function pos(e) {
+    let r = canvas.getBoundingClientRect();
+    let src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  }
+  canvas.onmousedown = e => { painting = true; let p = pos(e); lastX = p.x; lastY = p.y; };
+  canvas.onmousemove = e => {
+    if (!painting) return;
+    let p = pos(e);
+    ctx.strokeStyle = paintColor; ctx.beginPath();
+    ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  };
+  canvas.onmouseup = canvas.onmouseleave = () => painting = false;
+  canvas.ontouchstart = e => { e.preventDefault(); painting = true; let p = pos(e); lastX = p.x; lastY = p.y; };
+  canvas.ontouchmove = e => {
+    e.preventDefault();
+    if (!painting) return;
+    let p = pos(e);
+    ctx.strokeStyle = paintColor; ctx.beginPath();
+    ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  };
+  canvas.ontouchend = () => painting = false;
+}
+
+function clearCanvas() {
+  let canvas = document.getElementById('paint-canvas');
+  let ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fffde7';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// ---- SOUND ----
+function playWin() {
+  try {
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523, 659, 784].forEach((f, i) => {
+      let o = ctx.createOscillator();
+      let g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+      o.start(ctx.currentTime + i * 0.12);
+      o.stop(ctx.currentTime + i * 0.12 + 0.3);
+    });
+  } catch(e) {}
+}
+
+// ---- SERVICE WORKER ----
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
